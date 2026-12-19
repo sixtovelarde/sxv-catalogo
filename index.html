@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SXV STORE | Alta Perfumería</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0F0F11',
+            charcoal: '#17171A',
+            graphite: '#222227',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3E5AB',
+              dark: '#AA8A26',
+              muted: 'rgba(212, 175, 55, 0.14)'
+            }
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0F0F11;
+      color: #F4F4F6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #AA8A26 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-border-glow:hover {
+      border-color: rgba(212, 175, 55, 0.55);
+      box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.18);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F0F11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C2C32;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold selection:text-obsidian">
+
+  <!-- Barra de modo administrador -->
+  <div id="admin-banner" class="hidden bg-charcoal border-b border-gold/40 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-gold animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-medium tracking-wider uppercase text-gold-light">Modo Editor Activo</span>
+        <span id="sync-status" class="text-[11px] text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-full">Conectado a la nube</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copyShareLink('client')" class="text-xs px-3 py-1.5 rounded-lg bg-graphite hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Link Clientes
+        </button>
+        <button onclick="copyShareLink('admin')" class="text-xs px-3 py-1.5 rounded-lg bg-graphite hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          Mi Link Editor
+        </button>
+        <button onclick="openSettingsModal()" class="text-xs px-3 py-1.5 rounded-lg bg-graphite hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+          Ajustes
+        </button>
+        <button onclick="openProductModal()" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-gold hover:bg-gold-light text-obsidian transition flex items-center gap-1">
+          <span>+ Agregar Perfume</span>
+        </button>
+        <button onclick="exitAdminMode()" class="text-xs px-2.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition" title="Salir del modo editor">
+          Salir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Principal -->
+  <header class="pt-10 pb-8 px-4 border-b border-zinc-800/80 bg-gradient-to-b from-charcoal/70 to-obsidian">
+    <div class="max-w-6xl mx-auto text-center">
+      <div class="inline-block px-3.5 py-1 mb-3 rounded-full border border-gold/30 bg-gold-muted">
+        <span class="text-[11px] font-medium tracking-[0.25em] uppercase text-gold-light">Alta Perfumería</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-[0.14em] gold-gradient-text uppercase">
+        SXV STORE
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-zinc-400 max-w-md mx-auto font-light">
+        Fragancias seleccionadas
+      </p>
+
+      <!-- Botón de contacto directo al inicio -->
+      <div class="mt-5 flex justify-center">
+        <a id="header-contact-btn" href="https://wa.me/584227772510?text=Hola%20SXV%20STORE%2C%20me%20interesa%20informaci%C3%B3n%20sobre%20sus%20fragancias." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold hover:bg-gold-light text-obsidian text-xs sm:text-sm font-semibold tracking-wider uppercase transition shadow-lg shadow-gold/15">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          Contactar
+        </a>
+      </div>
+
+      <!-- Pestañas de Categoría + Buscador -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div class="inline-flex p-1 rounded-xl bg-charcoal border border-zinc-800">
+          <button id="tab-disponibles" onclick="setTab('disponible')" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-gold text-obsidian shadow-md">
+            Disponibles <span id="count-disponible" class="ml-1.5 text-[11px] opacity-80">(0)</span>
+          </button>
+          <button id="tab-encargo" onclick="setTab('encargo')" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-zinc-400 hover:text-zinc-200">
+            Por Encargo <span id="count-encargo" class="ml-1.5 text-[11px] opacity-80">(0)</span>
+          </button>
+        </div>
+
+        <div class="relative w-full sm:w-64">
+          <input id="search-input" type="text" oninput="renderCatalog()" placeholder="Buscar fragancia o casa..." class="w-full bg-charcoal border border-zinc-800 focus:border-gold/60 rounded-xl pl-9 pr-4 py-2.5 text-sm text-zinc-200 placeholder-zinc-500 outline-none transition" />
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Grid Principal del Catálogo -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-10">
+    <!-- Indicador de carga -->
+    <div id="loading-state" class="py-20 text-center">
+      <div class="inline-block w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin mb-3"></div>
+      <p class="text-zinc-400 text-sm">Cargando catálogo...</p>
+    </div>
+
+    <div id="catalog-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Tarjetas renderizadas dinámicamente -->
+    </div>
+
+    <!-- Estado Vacío -->
+    <div id="empty-state" class="hidden text-center py-20 px-4">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-charcoal border border-zinc-800 flex items-center justify-center text-gold/70">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      </div>
+      <h3 class="font-serif text-lg text-zinc-200">No hay fragancias en este apartado</h3>
+      <p class="text-sm text-zinc-500 mt-1">Prueba cambiando de pestaña o ajustando tu búsqueda.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-900 py-8 px-4 text-center text-xs text-zinc-500">
+    <p class="font-serif tracking-widest text-zinc-400 uppercase">SXV STORE</p>
+    <p class="mt-1">Consulta disponibilidad y envíos directos por WhatsApp</p>
+    <button onclick="promptAdminLogin()" class="mt-4 inline-flex items-center gap-1 text-[11px] text-zinc-600 hover:text-gold transition">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Acceso Administrador
+    </button>
+  </footer>
+
+  <!-- Modal: Login Administrador -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-zinc-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h2 class="font-serif text-xl text-gold-light tracking-wide">Acceso Editor</h2>
+      <p class="text-xs text-zinc-400 mt-1">Ingresa tu clave para gestionar el inventario y precios.</p>
+      <input id="admin-pass-input" type="password" placeholder="Contraseña" class="mt-4 w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-4 py-2.5 text-sm text-white outline-none" onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
+      <p id="login-error" class="hidden text-xs text-red-400 mt-2">Contraseña incorrecta.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('login-modal')" class="px-4 py-2 rounded-xl text-xs text-zinc-400 hover:text-white">Cancelar</button>
+        <button onclick="verifyAdminLogin()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-gold hover:bg-gold-light text-obsidian">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Agregar / Editar Perfume -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-charcoal border border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h2 id="modal-title" class="font-serif text-lg text-gold-light tracking-wide">Nueva Fragancia</h2>
+        <button onclick="closeModal('product-modal')" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="product-form" onsubmit="saveProduct(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="prod-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nombre del Perfume *</label>
+            <input id="prod-name" type="text" required placeholder="Ej. Hawas Ice" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Casa / Marca *</label>
+            <input id="prod-brand" type="text" required placeholder="Ej. Rasasi" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Precio (USD) *</label>
+            <input id="prod-price" type="number" step="0.01" min="0" required placeholder="45" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Presentación</label>
+            <input id="prod-size" type="text" placeholder="100 ml EDP" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Apartado *</label>
+            <select id="prod-status" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="disponible">Disponible</option>
+              <option value="encargo">Por Encargo</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Notas / Descripción breve</label>
+          <input id="prod-notes" type="text" placeholder="Ej. Fresco, cítrico, acuático con fondo amaderado" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Fotografía del Perfume</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="cursor-pointer flex-1 flex items-center justify-center gap-2 bg-obsidian hover:bg-zinc-900 border border-dashed border-zinc-600 hover:border-gold rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 transition">
+              <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Subir foto desde dispositivo</span>
+              <input id="prod-file" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            </label>
+          </div>
+          <input id="prod-image" type="text" placeholder="O pega aquí el enlace URL de la imagen..." class="mt-2 w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-xs text-zinc-300 outline-none" oninput="previewImageUrl(this.value)" />
+          
+          <div id="image-preview-box" class="hidden mt-3 relative w-28 h-36 rounded-xl overflow-hidden border border-zinc-700 bg-obsidian mx-auto">
+            <img id="image-preview" src="" alt="Vista previa" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('product-modal')" class="px-4 py-2 rounded-xl text-xs text-zinc-400 hover:text-white">Cancelar</button>
+          <button id="save-btn" type="submit" class="px-6 py-2.5 rounded-xl text-xs font-semibold bg-gold hover:bg-gold-light text-obsidian transition">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ajustes -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <h2 class="font-serif text-lg text-gold-light">Configuración de Tienda</h2>
+        <button onclick="closeModal('settings-modal')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Número de WhatsApp (con código de país, sin +)</label>
+          <input id="set-whatsapp" type="text" placeholder="584227772510" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Nueva contraseña de Editor</label>
+          <input id="set-password" type="text" placeholder="sxv2026" class="w-full bg-obsidian border border-zinc-700 focus:border-gold rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-xl text-xs text-zinc-400">Cerrar</button>
+        <button onclick="saveSettings()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-gold hover:bg-gold-light text-obsidian">Guardar Ajustes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-charcoal border border-gold/50 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl text-xs flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-gold"></span>
+    <span id="toast-msg">Listo</span>
+  </div>
+
+  <!-- Firebase SDK (v10 Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, 
+      onSnapshot, getDoc, serverTimestamp 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDWDFNqz3pVpY-GuQqFbCe_s1atyHVYOJ4",
+      authDomain: "catalogo-perfumes-sxv.firebaseapp.com",
+      databaseURL: "https://catalogo-perfumes-sxv-default-rtdb.firebaseio.com",
+      projectId: "catalogo-perfumes-sxv",
+      storageBucket: "catalogo-perfumes-sxv.firebasestorage.app",
+      messagingSenderId: "301645930873",
+      appId: "1:301645930873:web:3af88b748693e4d0eb4fa8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const perfumesCol = collection(db, "perfumes");
+
+    const defaultCatalog = [
+      {
+        name: "Hawas For Him Ice",
+        brand: "Rasasi",
+        price: 48,
+        size: "100 ml EDP",
+        status: "disponible",
+        notes: "Manzana helada, bergamota italiana, menta fresca y ámbar gris.",
+        image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "Hawas Black",
+        brand: "Rasasi",
+        price: 52,
+        size: "100 ml EDP",
+        status: "disponible",
+        notes: "Piña jugosa, toronja, pachulí terroso y musgo de roble intenso.",
+        image: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "9PM Rebel",
+        brand: "Afnan",
+        price: 46,
+        size: "100 ml EDP",
+        status: "encargo",
+        notes: "Frutas vibrantes, vainilla cremosa, maderas secas y caramelo.",
+        image: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "Odyssey Homme",
+        brand: "Armaf",
+        price: 38,
+        size: "100 ml EDP",
+        status: "encargo",
+        notes: "Vainilla cálida, ámbar, iris especiado y acordes orientales.",
+        image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    let catalog = [];
+    let settings = { whatsapp: '584227772510', password: 'sxv2026' };
+    let currentTab = 'disponible';
+    let isAdmin = false;
+    let initialSeedChecked = false;
+
+    function updateHeaderContactLink() {
+      const btn = document.getElementById('header-contact-btn');
+      if (btn) {
+        const msg = encodeURIComponent('Hola SXV STORE, me interesa información sobre sus fragancias.');
+        btn.href = `https://wa.me/${settings.whatsapp}?text=${msg}`;
+      }
+    }
+
+    // Escuchar configuración desde Firestore si existe
+    onSnapshot(doc(db, "config", "store"), (snap) => {
+      if (snap.exists()) {
+        settings = { ...settings, ...snap.data() };
+        updateHeaderContactLink();
+      }
+    }, () => {});
+
+    // Escuchar colección de perfumes en tiempo real
+    onSnapshot(perfumesCol, async (snapshot) => {
+      const loadingEl = document.getElementById('loading-state');
+      if (loadingEl) loadingEl.classList.add('hidden');
+
+      if (snapshot.empty && !initialSeedChecked) {
+        initialSeedChecked = true;
+        for (const item of defaultCatalog) {
+          await addDoc(perfumesCol, { ...item, createdAt: serverTimestamp() });
+        }
+        return;
+      }
+
+      catalog = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderCatalog();
+    }, (error) => {
+      console.error("Error conectando a Firestore:", error);
+      const loadingEl = document.getElementById('loading-state');
+      if (loadingEl) {
+        loadingEl.innerHTML = `<p class="text-red-400 text-sm">Error de conexión con la base de datos. Verifica las reglas en Firebase.</p>`;
+      }
+    });
+
+    function checkUrlAdmin() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === 'true') {
+        if (sessionStorage.getItem('sxv_admin_auth') === '1') {
+          enableAdminUI();
+        } else {
+          document.getElementById('login-modal').classList.remove('hidden');
+        }
+      }
+    }
+
+    function enableAdminUI() {
+      isAdmin = true;
+      sessionStorage.setItem('sxv_admin_auth', '1');
+      document.getElementById('admin-banner').classList.remove('hidden');
+      window.renderCatalog();
+    }
+
+    window.exitAdminMode = function() {
+      isAdmin = false;
+      sessionStorage.removeItem('sxv_admin_auth');
+      document.getElementById('admin-banner').classList.add('hidden');
+      const url = new URL(window.location);
+      url.searchParams.delete('admin');
+      window.history.replaceState({}, '', url);
+      window.renderCatalog();
+    };
+
+    window.promptAdminLogin = function() {
+      if (isAdmin) return;
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
+    };
+
+    window.verifyAdminLogin = function() {
+      const val = document.getElementById('admin-pass-input').value;
+      if (val === settings.password) {
+        window.closeModal('login-modal');
+        enableAdminUI();
+        showToast('Bienvenido al modo editor');
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    };
+
+    window.setTab = function(tab) {
+      currentTab = tab;
+      const btnDisp = document.getElementById('tab-disponibles');
+      const btnEnc = document.getElementById('tab-encargo');
+
+      if (tab === 'disponible') {
+        btnDisp.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-gold text-obsidian shadow-md';
+        btnEnc.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-zinc-400 hover:text-zinc-200';
+      } else {
+        btnEnc.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 bg-gold text-obsidian shadow-md';
+        btnDisp.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all duration-200 text-zinc-400 hover:text-zinc-200';
+      }
+      window.renderCatalog();
+    };
+
+    window.renderCatalog = function() {
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('empty-state');
+      const searchEl = document.getElementById('search-input');
+      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+
+      const dispCount = catalog.filter(p => p.status === 'disponible').length;
+      const encCount = catalog.filter(p => p.status === 'encargo').length;
+      const countDispEl = document.getElementById('count-disponible');
+      const countEncEl = document.getElementById('count-encargo');
+      if (countDispEl) countDispEl.textContent = `(${dispCount})`;
+      if (countEncEl) countEncEl.textContent = `(${encCount})`;
+
+      const filtered = catalog.filter(item => {
+        const matchesTab = item.status === currentTab;
+        const matchesQuery = !query ||
+          (item.name && item.name.toLowerCase().includes(query)) ||
+          (item.brand && item.brand.toLowerCase().includes(query)) ||
+          (item.notes && item.notes.toLowerCase().includes(query));
+        return matchesTab && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const badgeText = item.status === 'disponible' ? 'Entrega Inmediata' : 'Bajo Pedido';
+        const badgeStyle = item.status === 'disponible'
+          ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/50'
+          : 'bg-amber-950/80 text-gold-light border-gold/40';
+
+        const imgSrc = item.image || 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80';
+        const waText = encodeURIComponent(`Hola SXV STORE, me interesa el perfume *${item.name}* (${item.brand}) - $${item.price} [${item.status === 'disponible' ? 'Disponible' : 'Por Encargo'}].`);
+        const waUrl = `https://wa.me/${settings.whatsapp}?text=${waText}`;
+
+        const adminControls = isAdmin ? `
+          <div class="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
+            <button onclick="toggleStatus('${item.id}')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">
+              Mover a ${item.status === 'disponible' ? 'Encargo' : 'Disponible'}
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openProductModal('${item.id}')" class="p-1.5 rounded-lg bg-obsidian hover:bg-gold hover:text-obsidian text-gold border border-zinc-700 transition" title="Editar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              <button onclick="deleteProduct('${item.id}')" class="p-1.5 rounded-lg bg-obsidian hover:bg-red-600 hover:text-white text-red-400 border border-zinc-700 transition" title="Eliminar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="group bg-charcoal border border-zinc-800/90 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 gold-border-glow">
+            <div class="relative aspect-[4/5] bg-obsidian overflow-hidden">
+              <img src="${imgSrc}" alt="${item.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-black/20 opacity-80"></div>
+              <span class="absolute top-3 left-3 text-[10px] font-medium tracking-wider uppercase px-2.5 py-1 rounded-full border backdrop-blur-md ${badgeStyle}">
+                ${badgeText}
+              </span>
+              ${item.size ? `<span class="absolute top-3 right-3 text-[10px] font-medium px-2.5 py-1 rounded-full bg-black/60 text-zinc-300 border border-zinc-700/70 backdrop-blur-md">${item.size}</span>` : ''}
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-gold">${item.brand}</p>
+                <h3 class="font-serif text-lg font-semibold text-zinc-100 mt-0.5 leading-snug">${item.name}</h3>
+                ${item.notes ? `<p class="text-xs text-zinc-400 mt-2 line-clamp-2 font-light leading-relaxed">${item.notes}</p>` : ''}
+              </div>
+
+              <div class="mt-5">
+                <div class="flex items-end justify-between">
+                  <div>
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 block">Precio</span>
+                    <span class="text-xl font-semibold text-gold-light">$${Number(item.price).toFixed(2).replace(/\.00$/, '')}</span>
+                  </div>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-gold/15 hover:bg-gold text-gold-light hover:text-obsidian border border-gold/40 text-xs font-semibold tracking-wide transition-all duration-200">
+                    Pedir por WhatsApp
+                  </a>
+                </div>
+                ${adminControls}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    };
+
+    window.openProductModal = function(id = null) {
+      const form = document.getElementById('product-form');
+      form.reset();
+      document.getElementById('prod-id').value = '';
+      document.getElementById('image-preview-box').classList.add('hidden');
+
+      if (id) {
+        const item = catalog.find(p => p.id === id);
+        if (!item) return;
+        document.getElementById('modal-title').textContent = 'Editar Fragancia';
+        document.getElementById('prod-id').value = item.id;
+        document.getElementById('prod-name').value = item.name;
+        document.getElementById('prod-brand').value = item.brand;
+        document.getElementById('prod-price').value = item.price;
+        document.getElementById('prod-size').value = item.size || '';
+        document.getElementById('prod-status').value = item.status;
+        document.getElementById('prod-notes').value = item.notes || '';
+        document.getElementById('prod-image').value = item.image || '';
+        if (item.image) previewImageUrl(item.image);
+      } else {
+        document.getElementById('modal-title').textContent = 'Nueva Fragancia';
+        document.getElementById('prod-status').value = currentTab;
+      }
+
+      document.getElementById('product-modal').classList.remove('hidden');
+    };
+
+    window.handleImageUpload = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxWidth = 650;
+          const scale = Math.min(1, maxWidth / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('prod-image').value = compressedDataUrl;
+          previewImageUrl(compressedDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.previewImageUrl = function(url) {
+      const box = document.getElementById('image-preview-box');
+      const img = document.getElementById('image-preview');
+      if (url && url.trim()) {
+        img.src = url.trim();
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    };
+
+    window.saveProduct = async function(event) {
+      event.preventDefault();
+      const saveBtn = document.getElementById('save-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Guardando...';
+
+      const id = document.getElementById('prod-id').value;
+      const data = {
+        name: document.getElementById('prod-name').value.trim(),
+        brand: document.getElementById('prod-brand').value.trim(),
+        price: parseFloat(document.getElementById('prod-price').value),
+        size: document.getElementById('prod-size').value.trim(),
+        status: document.getElementById('prod-status').value,
+        notes: document.getElementById('prod-notes').value.trim(),
+        image: document.getElementById('prod-image').value.trim()
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "perfumes", id), data);
+          showToast('Fragancia actualizada en la nube');
+        } else {
+          await addDoc(perfumesCol, { ...data, createdAt: serverTimestamp() });
+          showToast('Fragancia agregada al catálogo');
+        }
+        window.closeModal('product-modal');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al guardar: verifica el tamaño de la foto');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Guardar Cambios';
+      }
+    };
+
+    window.deleteProduct = async function(id) {
+      if (!confirm('¿Eliminar esta fragancia del catálogo?')) return;
+      try {
+        await deleteDoc(doc(db, "perfumes", id));
+        showToast('Fragancia eliminada');
+      } catch (err) {
+        showToast('Error al eliminar');
+      }
+    };
+
+    window.toggleStatus = async function(id) {
+      const item = catalog.find(p => p.id === id);
+      if (!item) return;
+      const nextStatus = item.status === 'disponible' ? 'encargo' : 'disponible';
+      try {
+        await updateDoc(doc(db, "perfumes", id), { status: nextStatus });
+        showToast(`Movido a ${nextStatus === 'disponible' ? 'Disponibles' : 'Por Encargo'}`);
+      } catch (err) {
+        showToast('Error al actualizar estado');
+      }
+    };
+
+    window.openSettingsModal = function() {
+      document.getElementById('set-whatsapp').value = settings.whatsapp;
+      document.getElementById('set-password').value = settings.password;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    };
+
+    window.saveSettings = async function() {
+      const wa = document.getElementById('set-whatsapp').value.replace(/\D/g, '');
+      const pass = document.getElementById('set-password').value.trim();
+      if (wa) settings.whatsapp = wa;
+      if (pass) settings.password = pass;
+      try {
+        await setDoc(doc(db, "config", "store"), settings);
+        updateHeaderContactLink();
+        window.closeModal('settings-modal');
+        showToast('Ajustes guardados en la nube');
+      } catch (err) {
+        showToast('Error guardando ajustes');
+      }
+    };
+
+    window.copyShareLink = function(type) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const link = type === 'admin' ? `${baseUrl}?admin=true` : baseUrl;
+      navigator.clipboard.writeText(link).then(() => {
+        showToast(type === 'admin' ? 'Link privado de editor copiado' : 'Link público para clientes copiado');
+      });
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    updateHeaderContactLink();
+    checkUrlAdmin();
+  </script>
+</body>
+</html>
